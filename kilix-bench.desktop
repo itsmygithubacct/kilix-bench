@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Kilix Bench
+Comment=Run and compare model benchmarks
+Exec=kilix-bench-gui
+Terminal=false
+Categories=Development;

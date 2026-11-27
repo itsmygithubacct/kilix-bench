@@ -65,6 +65,9 @@ def _suite_options(argv):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
+    if argv == ["gui"]:
+        from kilix_bench.gui import main as gui_main
+        return gui_main()
     if argv and argv[0] == "yesno":
         from kilix_bench.yesno.cli import main as yesno_main
         return yesno_main(argv[1:])

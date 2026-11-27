@@ -11,6 +11,12 @@ requires-python = ">=3.11"
 license = {text = "GPL-3.0-or-later"}
 authors = [{name = "itsmygithubacct"}]
 
+[project.gui-scripts]
+kilix-bench-gui = "kilix_bench.gui:main"
+
+[tool.setuptools.data-files]
+"share/applications" = ["kilix-bench.desktop"]
+
 [project.scripts]
 kilix-bench = "kilix_bench.__main__:main"
 kilix-yesno = "kilix_bench.yesno.cli:main"
@@ -20,6 +26,7 @@ kilix-yesno-tui = "kilix_bench.yesno.cli:tui_main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"kilix_bench.kilix_ops" = ["*.yaml", "*.json"]
 "kilix_bench.yesno" = ["LICENSE"]
 "kilix_bench.coding_tasks" = ["*.yaml", "common"]
 "kilix_bench.onebit" = [

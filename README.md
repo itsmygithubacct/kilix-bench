@@ -8,6 +8,19 @@ OneBit, a yes/no test of how well a model answers with a single `0` or `1`.
 The frame-path measurements run from a development checkout. The literal
 YES/NO runner is also available independently and in PuzzLLM.
 
+## Kilix Bench GUI
+
+Launch **Kilix Bench** from the desktop applications menu after installing the
+package, or run `kilix-bench gui`. From a source checkout use
+`PYTHONPATH=src python3 -m kilix_bench gui`. The GUI requires Python's Tk
+bindings (Debian package `python3-tk`).
+
+Select Yes/No, Free Text or Coding, choose a suite, and click Run. For Yes/No,
+enter the selected provider's model ID or GGUF path. Hosted providers also
+accept reasoning effort. Rankings and Answers read the same journals as
+PuzzLLM. Free Text and Coding accept a GGUF file or a running server's
+endpoint and model ID. Reports opens the suite's output directory.
+
 ## What it does
 
 Offscreen measurements for Kilix rendering. The desktop suite builds a Kilix
