@@ -581,6 +581,16 @@ else:
                 answer = worker.hosted_answer(provider, "", "Is two even?", self.root)
                 self.assertEqual(answer.strip(), "YES")
 
+    def test_hosted_error_reports_the_json_message_line(self):
+        cli = self.root / "grok-402"
+        cli.write_text('#!/bin/sh\necho \'Error: Internal error: {\' >&2\n'
+                       'echo \'  "message": "API error (status 402 Payment Required): balance exhausted",\' >&2\n'
+                       'echo \'  "http_status": 402\' >&2\necho \'}\' >&2\nexit 1\n')
+        cli.chmod(0o755)
+        with patch.dict(os.environ, PUZZLLM_GROK=str(cli)):
+            with self.assertRaisesRegex(RuntimeError, r"grok exited 1\. .*402 Payment Required"):
+                worker.hosted_answer("grok", "", "Is two even?", self.root)
+
     def test_provider_error_stops_without_scoring_the_item(self):
         self.env["PUZZLLM_CODEX"] = str(self.root / "missing")
         proc = self.process("run", self.state, "codex")

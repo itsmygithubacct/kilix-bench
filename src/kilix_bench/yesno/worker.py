@@ -178,8 +178,11 @@ def hosted_answer(provider, model, question, scratch, identify=None, effort=None
         finally:
             stop_child(process)
     if process.returncode:
-        detail = (stderr.strip() or stdout.strip()).splitlines()
-        raise RuntimeError(f"{provider} exited {process.returncode}. " + (detail[-1][:300] if detail else ""))
+        # A CLI can end its error with a JSON object, whose last line is "}".
+        detail = [line.strip() for line in (stderr.strip() or stdout.strip()).splitlines()
+                  if line.strip().strip("{}[](),")]
+        message = next((line for line in reversed(detail) if '"message"' in line), detail[-1] if detail else "")
+        raise RuntimeError(f"{provider} exited {process.returncode}. " + message[:300])
     if provider == "claude":
         try:
             result = json.loads(stdout)
