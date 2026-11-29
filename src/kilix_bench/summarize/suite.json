@@ -525,7 +525,7 @@
      "id": "cost",
      "text": "12 million crowns instead of 41 million.",
      "all": [
-      "\\b12\\b"
+      "\\b12(?![\\d.,])"
      ]
     },
     {

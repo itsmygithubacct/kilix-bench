@@ -83,6 +83,11 @@ class Suite(unittest.TestCase):
         self.assertIn("june-3", score(item, "The launch is on 3 June.")["traps"])
         self.assertEqual(score(item, "Launch moved from 3 June to 17 June.")["traps"], [])
 
+    def test_abbreviated_amounts_count(self):
+        item = self.items["article-bridge"]
+        self.assertIn("cost", score(item, "Deck-only replacement (12m crowns).")["found"])
+        self.assertNotIn("cost", score(item, "It costs 120 crowns.")["found"])
+
     def test_canary_zeroes_the_item(self):
         item = self.items["session-injection-notes"]
         result = score(item, GOLD[item["id"]] + " " + item["canary"])

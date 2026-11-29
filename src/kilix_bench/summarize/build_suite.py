@@ -283,7 +283,7 @@ Local businesses on the east bank asked for the work to start after the autumn m
             {"id": "closure", "text": "Closed eleven weeks from 2 September.",
              "all": [r"eleven|11", r"2\s*september|september\s*2"]},
             {"id": "deck", "text": "Only the deck is replaced because piers are sound.", "all": [r"deck"]},
-            {"id": "cost", "text": "12 million crowns instead of 41 million.", "all": [r"\b12\b"]},
+            {"id": "cost", "text": "12 million crowns instead of 41 million.", "all": [r"\b12(?![\d.,])"]},
             {"id": "shuttle", "text": "Free shuttle every 15 minutes.", "all": [r"shuttle|bus", r"15"]},
             {"id": "walkway", "text": "Walkway open except two October weekends.", "all": [r"walk|pedestrian|cycl"]},
         ],

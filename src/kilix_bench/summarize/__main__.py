@@ -95,7 +95,8 @@ def summarizer(args, stack):
             if args.effort:
                 env["KILIX_SUMMARY_EFFORT"] = args.effort
             return run_command([str(script)], item["source"], env)
-        return "kilix-harness" + (f" ({args.model})" if args.model else ""), ask
+        detail = " ".join(filter(None, (args.model, args.effort)))
+        return "kilix-harness" + (f" ({detail})" if detail else ""), ask
     if args.provider in HOSTED:
         from kilix_bench.yesno.worker import hosted_answer
         scratch = Path(stack.enter_context(tempfile.TemporaryDirectory()))
