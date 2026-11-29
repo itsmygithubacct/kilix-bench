@@ -190,8 +190,8 @@ def run(args):
                 log.flush()
                 status(f"summarize: {index}/{len(items)} summaries ({item['id']} {row['score']:.0f}%"
                        + (f", {error}" if error else "") + ")")
-        finish(dest, meta, suite, results)
         status(f"Report: {dest / 'REPORT.md'}")
+        finish(dest, meta, suite, results)  # prints the score line last
     return 0
 
 

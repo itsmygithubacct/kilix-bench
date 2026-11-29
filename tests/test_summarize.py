@@ -150,6 +150,14 @@ class Runner(unittest.TestCase):
         self.assertEqual(meta["subject"], "kilix-harness (m1)")
         self.assertEqual([r["summary"] for r in rows], ["short", "short"])
 
+    def test_score_is_the_last_line(self):
+        # PuzzLLM shows the worker's last line as the run's status.
+        import contextlib, io
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as state, contextlib.redirect_stdout(out):
+            main(["--state", state, "run", "--provider", "command", "--command", "echo hi", "--limit", "1"])
+        self.assertTrue(out.getvalue().splitlines()[-1].startswith("summarize score "), out.getvalue())
+
     def test_failed_summarizer_is_scored_zero_not_fatal(self):
         meta, rows = self.run_cli("run", "--provider", "command", "--command", "false", "--limit", "1")
         self.assertEqual(rows[0]["score"], 0.0)
