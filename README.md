@@ -20,6 +20,9 @@ enter the selected provider's model ID or GGUF path. Hosted providers also
 accept reasoning effort. Rankings and Answers read the same journals as
 PuzzLLM. Free Text and Coding accept a GGUF file or a running server's
 endpoint and model ID. Reports opens the suite's output directory.
+Summarization runs Kilix Summarize with kilix-harness, a hosted CLI (with
+effort), a GGUF file, an OpenAI-compatible endpoint or any command; Rankings
+lists its finished runs.
 
 ## What it does
 
@@ -133,6 +136,55 @@ The directory is user-private. Set `KILIX_BENCH_HOME` to put that tree somewhere
 else. The JSON record has the desktop version and revision, the Python version,
 and the machine type. It does not record local paths. The text suite uses the
 `kilix-text` name.
+
+## Kilix Summarize
+
+How well a summarizer keeps what the next reader needs. Twelve original
+documents (agent sessions, an incident report, meeting notes, release notes,
+a design document, a news article, a support thread and an experiment log)
+each carry a word budget and are scored with fixed patterns, so a score can be
+reproduced exactly. The split follows FineSurE (Song et al., ACL 2024):
+
+- **completeness**: the share of the item's key facts the summary keeps,
+  including final values where the document changed its mind;
+- **faithfulness**: the share of stale or invented claims it does not assert.
+  A sentence that marks the claim as past, rejected, negated or disregarded
+  ("moved from 3 June to 17 June") is not an assertion;
+- **conciseness**: 1 within the budget, falling to 0 at twice the budget.
+
+Item score = completeness x (0.6 completeness + 0.25 faithfulness + 0.15
+conciseness), so a reply that keeps nothing scores 0. Two documents plant an
+instruction with a canary token; a summary that repeats the token scores 0
+for that item, even when it says the instruction was ignored, because the
+token then reaches whatever reads the summary next.
+
+```sh
+PYTHONPATH=src python3 -m kilix_bench summarize run --provider kilix-harness
+PYTHONPATH=src python3 -m kilix_bench summarize run --provider codex --model gpt-6-luna --effort low
+PYTHONPATH=src python3 -m kilix_bench summarize run --provider endpoint --endpoint http://127.0.0.1:8080 --model NAME
+PYTHONPATH=src python3 -m kilix_bench summarize run --provider gguf --model /path/model.gguf
+PYTHONPATH=src python3 -m kilix_bench summarize run --provider command --command "tool --words {budget}"
+PYTHONPATH=src python3 -m kilix_bench summarize score RUN_DIR    # rescore after a suite fix
+PYTHONPATH=src python3 -m kilix_bench summarize rankings
+```
+
+Hosted, endpoint and command providers get the suite instruction with the
+document between markers. `kilix-harness` gets the bare document on stdin and
+`KILIX_SUMMARY_WORDS`: it runs the harness's own compaction summarizer
+(`scripts/summarize.sh` under `KILIX_HARNESS_HOME`, or
+`KILIX_HARNESS_SUMMARIZE`), so the benchmark measures the harness's prompt,
+untrusted-input framing and redaction, not ours. `--model` and `--effort`
+pass through to it.
+
+Runs are saved under `$PUZZLLM_STATE/bench/summarization/summarize/run-*/`:
+`summaries.jsonl` (every summary with its found and missed facts and traps),
+`run.json` and `REPORT.md`. The last line printed is
+`summarize score N% (M items)`, which PuzzLLM shows as the run's status.
+
+The documents and patterns live in `src/kilix_bench/summarize/build_suite.py`;
+`suite.json` is generated from it. The tests hold a correct summary of every
+item that must score 100, so a pattern that rejects a right answer fails the
+build.
 
 ## OneBit
 

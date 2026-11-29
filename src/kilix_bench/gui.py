@@ -12,12 +12,16 @@ from tkinter.scrolledtext import ScrolledText
 from .yesno.cli import default_state
 from .yesno.suites import SUITES
 from .yesno.worker import HOSTED, PROVIDERS, stop_run
+from .summarize import __main__ as summarize
+
+SUMMARIZE = "Summarization"
 
 GROUPS = {
     "Yes/No": {suite.label: suite.key for suite in SUITES.values()},
     "Free Text": {"Kilix Operations": "kilix_ops", "IFEval": "ifeval", "GSM8K": "gsm8k"},
     "Coding": {"CRUXEval": "cruxeval", "HumanEval+": "humaneval-plus",
                "Terminal-Bench 2.0": "terminal-bench"},
+    SUMMARIZE: {"Kilix Summarize": "summarize"},
 }
 
 
@@ -74,21 +78,27 @@ class Bench:
     def change_group(self, event):
         self.suite.configure(values=list(GROUPS[self.group.get()]))
         self.suite.current(0)
+        self.provider.configure(values=summarize.PROVIDERS if self.group.get() == SUMMARIZE else PROVIDERS)
+        self.provider.current(0)
         self.refresh()
 
     def refresh(self, event=None):
         yesno = self.group.get() == "Yes/No"
+        summary = self.group.get() == SUMMARIZE
         idle = self.proc is None
         for widget in (self.group, self.suite):
             widget.configure(state="readonly" if idle else "disabled")
-        self.provider.configure(state="readonly" if idle and yesno else "disabled")
-        self.endpoint.configure(state="normal" if idle and not yesno else "disabled")
-        self.effort.configure(state="normal" if idle and yesno and self.provider.get() in HOSTED else "disabled")
+        provider = self.provider.get()
+        self.provider.configure(state="readonly" if idle and (yesno or summary) else "disabled")
+        self.endpoint.configure(state="normal" if idle and not yesno and (not summary or provider == "endpoint")
+                                else "disabled")
+        self.effort.configure(state="normal" if idle and (yesno or summary) and
+                              (provider in HOSTED or provider == "kilix-harness") else "disabled")
         self.model.configure(state="normal" if idle else "disabled")
         self.browse.configure(state="normal" if idle else "disabled")
         for action, button in self.buttons.items():
             enabled = (self.running_suite is not None if action == "Stop" else
-                       idle and (yesno or action in ("Run", "Reports")))
+                       idle and (yesno or action in ("Run", "Reports") or (summary and action == "Rankings")))
             button.configure(state="normal" if enabled else "disabled")
 
     def write(self, line, clear=False):
@@ -104,6 +114,8 @@ class Bench:
         state = default_state()
         if suite in SUITES:
             folder = SUITES[suite].folder(state)
+        elif suite == "summarize":
+            folder = summarize.results_dir(state)
         else:
             folder = state / "bench" / ("coding" if self.group.get() == "Coding" else "free-text") / suite
         if action == "Reports":
@@ -118,7 +130,7 @@ class Bench:
         if action == "Stop":
             if suite in SUITES:
                 self.write("Stop requested.\n" if stop_run(folder) else "Worker is starting or already finished.\n")
-            elif self.proc.poll() is None:
+            elif self.proc and self.proc.poll() is None:
                 self.proc.terminate()
             return
         env = os.environ.copy()
@@ -129,6 +141,17 @@ class Bench:
                 cmd.extend([self.provider.get(), model])
                 if self.provider.get() in HOSTED and self.effort.get().strip():
                     cmd.extend(["--effort", self.effort.get().strip()])
+        elif suite == "summarize":
+            cmd = ["kilix_bench.summarize", "--state", str(state)]
+            if action == "Rankings":
+                cmd.append("rankings")
+            else:
+                provider = self.provider.get()
+                cmd.extend(["run", "--provider", provider, "--model", model])
+                if self.effort.get().strip() and (provider in HOSTED or provider == "kilix-harness"):
+                    cmd.extend(["--effort", self.effort.get().strip()])
+                if provider == "endpoint":
+                    cmd.extend(["--endpoint", self.endpoint.get().strip()])
         else:
             endpoint = self.endpoint.get().strip()
             env["PUZZLLM_FREE_TEXT_ENDPOINT"] = endpoint

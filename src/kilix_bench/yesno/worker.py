@@ -143,7 +143,8 @@ def llama_server(model, scratch, status, *, context_size=4096):
             stop_child(server)
 
 
-def hosted_answer(provider, model, question, scratch, identify=None, effort=None, *, timeout=HOSTED_TIMEOUTS[0]):
+def hosted_answer(provider, model, question, scratch, identify=None, effort=None, *, timeout=HOSTED_TIMEOUTS[0],
+                  instruction=INSTRUCTION):
     binary = executable(provider)
     model_args = ["--model", model] if model else []
     if effort and effort != "default":
@@ -158,16 +159,16 @@ def hosted_answer(provider, model, question, scratch, identify=None, effort=None
         args = ["exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
                 "-c", "mcp_servers={}", "-c", "features.shell_tool=false",
                 "-c", "web_search=\"disabled\"", *model_args, "-o", str(last), "-"]
-        prompt = INSTRUCTION + "\n\n" + question
+        prompt = instruction + "\n\n" + question
     elif provider == "grok":
         # An empty Grok allowlist restores its defaults. A named allowlist keeps
         # just that tool and the two MCP tools, all of which the denylist removes.
-        args = ["--single", question, "--system-prompt-override", INSTRUCTION, "--tools", "read_file",
+        args = ["--single", question, "--system-prompt-override", instruction, "--tools", "read_file",
                 "--disallowed-tools", "read_file,search_tool,use_tool", "--disable-web-search", "--no-subagents",
                 "--output-format", "plain", *model_args]
         prompt = ""
     else:
-        args = ["--print", "--system-prompt", INSTRUCTION, "--tools", "", "--strict-mcp-config",
+        args = ["--print", "--system-prompt", instruction, "--tools", "", "--strict-mcp-config",
                 "--no-session-persistence", "--output-format", "json", *model_args]
     with subprocess.Popen([binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True, errors="replace",

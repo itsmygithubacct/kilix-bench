@@ -71,6 +71,9 @@ def main(argv=None):
     if argv and argv[0] == "yesno":
         from kilix_bench.yesno.cli import main as yesno_main
         return yesno_main(argv[1:])
+    if argv and argv[0] == "summarize":
+        from kilix_bench.summarize.__main__ import main as summarize_main
+        return summarize_main(argv[1:])
     if argv and argv[0] == "onebit":
         from kilix_bench.onebit.cli import main as onebit_main
         return onebit_main(argv[1:])
