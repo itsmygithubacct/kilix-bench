@@ -83,4 +83,28 @@ worker writes every case, so their phrasing habits are part of the result.
 
 | Date | Bench worker | Cases sealed | Result |
 |---|---|---|---|
-| 2026-12-03 | the project owner, with a supervising agent session as guide | 38 of 38 | scored after labelling |
+| 2026-12-03 | the project owner, with a supervising agent session as guide | 38 of 38; 34 eligible | see below |
+
+### 2026-12-03
+
+Four app requests (aspects 19, 20, 21 and 23) matched requests in earlier test sets and were
+dropped, which left 34. The two labellers agreed on all 34, so nothing went to adjudication. The
+set was scored once, alongside a 100-case authored set, comparing kilix-needle `9967696`
+(candidate) with `51b1a99` (comparator) on the `d3:2b` model.
+
+| Group | Cases | Candidate right | Comparator right |
+|---|---|---|---|
+| start | 7 | 2 | 2 |
+| wait | 5 | 5 | 5 |
+| message | 6 | 5 | 4 |
+| app | 1 | 1 | 1 |
+| chain | 5 | 3 | 3 |
+| register | 2 | 2 | 2 |
+| no-act | 8 | 8 | 8 |
+| **all** | **34** | **26** | **25** |
+
+Neither version took a wrong action or acted on any of the eight must-not-act requests. Every
+miss was a missed action. Five of the seven start requests got no reading, so starting an agent
+is the weakest area this run found. One message request and two chains were also missed. The
+candidate was retained under the pre-registered rule. It was not shown to be better: pooled
+with the authored set, it was right on 118 of 134 cases against 116, McNemar p = 0.69.
