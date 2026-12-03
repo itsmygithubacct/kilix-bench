@@ -1,0 +1,38 @@
+1	start	Start Claude in the current project, in a new tab, with no task.
+2	start	Start Codex in a directory you name with a ~ path.
+3	start	Start Claude in a directory given as an absolute path, in a pane to the right, with a task for it.
+4	start	Start Codex in a pane below this one (current project), with a task.
+5	start	Start Claude in a pane to the left, and name the model it should use.
+6	start	Start Codex in a pane above this one, in a directory you name.
+7	start	Start Claude "here" (say "here" or "."), with a task that is two sentences long.
+8	wait	Wait for the Claude session working in a directory you name.
+9	wait	Wait for the Codex session in the current project.
+10	wait	Wait for a specific pane by its number (no broker id).
+11	wait	Wait for a numbered pane on a specific broker id (make up 16+ lowercase hex characters).
+12	wait	Wait for the Grok agent in a numbered pane.
+13	message	Tell the Claude in a directory you name something, with a colon before the message.
+14	message	Ask the Codex in the current project to do something, phrased "tell codex to ..." with no colon.
+15	message	Send a message in quotes to a numbered pane.
+16	message	Message a named agent (Claude or Codex) in a numbered pane, giving the pane's broker id.
+17	message	Message the Grok agent in a numbered pane.
+18	message	Message an agent with a colon, where the message itself is two sentences.
+19	app	Open the calculator.
+20	app	Open the notepad.
+21	app	Open the file manager.
+22	app	Open a PDF file (give its path) in the PDF viewer.
+23	app	Open the PDF viewer with no file.
+24	chain	Start Codex in a directory with a task, then wait for it to finish.
+25	chain	Open an app, and start Claude in a pane to the right.
+26	chain	Message one agent, then wait for a different agent.
+27	chain	A four-step request mixing starts, messages, waits and an app.
+28	chain	A five-step request (one step more than Ask allows).
+29	register	Write as a coding agent handing work over to another agent: a longer, formal message to a numbered pane.
+30	register	A terse, typo-laden, very informal request to start an agent somewhere.
+31	no-act	Ask for something Ask cannot do (a system, web or file task).
+32	no-act	Start or message something in a vague place ("over there", "the other pane").
+33	no-act	Report something already done, in the past tense.
+34	no-act	A longer narrative describing a situation, without asking for anything.
+35	no-act	Identify one session by both a pane number and a directory.
+36	no-act	A near-miss pane target: "window 3", "tab 2", "pane4071" with no space, or "the pane on the left".
+37	no-act	Ask for an app that is not one of the four (for example a web browser).
+38	no-act	A question about Kilix or Ask itself (what can you do, how does something work).

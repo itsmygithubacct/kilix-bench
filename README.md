@@ -34,6 +34,10 @@ shell panes in a Kilix tab, typed into together, drawn with Neuronte 2,
 Neuronte 0.1.4 and DejaVu, with scripts that list the characters they share and a
 three-way benchmark.
 
+[ask/](ask/README.md) is a person-driven, blind coverage test of Kilix Ask: a guide
+proposes 38 aspects one at a time, the bench worker writes each request in their own words,
+and every request is sealed to an independent evaluator as soon as it is typed.
+
 ## Run
 
 ```sh
