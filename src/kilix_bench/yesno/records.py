@@ -10,6 +10,7 @@ import tempfile
 
 from kilix_bench.yesno.comparison import (duration, invalid_totals, machine_comparisons, normalize_measurements, runner_labels,
                                       timing_summary, usage_label)
+from kilix_bench.yesno import qwen
 from kilix_bench.yesno.diffusion import PROVIDER as DIFFUSION
 from kilix_bench.yesno.suites import K12, recorded_suite
 
@@ -18,6 +19,8 @@ GGUF_PROVIDERS = ("llama.cpp", DIFFUSION)
 
 
 def model_id(provider, model):
+    if provider == "llama.cpp" and model == qwen.ID:
+        return model
     if not model:
         return ""
     if provider in GGUF_PROVIDERS:

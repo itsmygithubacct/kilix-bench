@@ -449,3 +449,12 @@ frame path. The map of every repository and how it ships is on the
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+### Qwen3.5-4B Q4_K_M
+
+For the YES/NO benchmark, select `llama.cpp` and `qwen3.5-4b-q4km`.
+Run `kilix models install qwen3.5-4b-q4km` in a terminal to review the
+licence before installing the shared file. Listing choices never downloads
+weights. The worker verifies the receipt and model before starting
+`kilix llama serve` on loopback with a 32,768-token context. The run
+records the resolved GGUF for the same artifact checks as other local files.

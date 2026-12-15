@@ -807,7 +807,7 @@ else:
         for path in files:
             path.touch()
         with patch.dict(os.environ, KILIX_LLM_MODELS_DIR=str(folder.parent), PUZZLLM_MODEL=""):
-            self.assertEqual(set(worker.local_models("llama.cpp")), set(map(str, files)))
+            self.assertEqual(set(worker.local_models("llama.cpp")), set(map(str, files)) | {"qwen3.5-4b-q4km"})
 
 
 if __name__ == "__main__":

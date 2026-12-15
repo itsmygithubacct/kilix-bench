@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import uuid
 
-from kilix_bench.yesno import diffusion
+from kilix_bench.yesno import diffusion, qwen
 from kilix_bench.yesno.comparison import write_comparison
 from kilix_bench.yesno.local import KILIX_MODELS, NEEDLE_CONTRACT, NativeReply, decision_reply, kilix_answerer
 from kilix_bench.yesno.machine import RunnerMonitor, backend_scope
@@ -68,7 +68,8 @@ def local_models(provider):
     paths = {str(p.absolute()) for p in folder.rglob("*") if p.suffix.lower() == ".gguf" and p.is_file()}
     if configured and Path(configured).expanduser().is_file():
         paths.add(str(Path(configured).expanduser().absolute()))
-    return sorted(paths, key=lambda p: (Path(p).name.casefold(), p))
+    paths = {p for p in paths if not qwen.shared(p)}
+    return sorted(paths, key=lambda p: (Path(p).name.casefold(), p)) + [qwen.ID]
 
 
 def ensure_ollama(model, status):
@@ -93,8 +94,7 @@ def ensure_ollama(model, status):
         return json.load(response)
 
 
-@contextmanager
-def llama_server(model, scratch, status, *, context_size=4096):
+def local_command(model, port, context_size):
     path = Path(model).expanduser().resolve(strict=True)
     if not path.is_file() or path.suffix.lower() != ".gguf":
         raise ValueError("Choose a readable GGUF model file.")
@@ -110,20 +110,34 @@ def llama_server(model, scratch, status, *, context_size=4096):
     if not binary:
         raise RuntimeError("Install llama-server or set PUZZLLM_LLAMA_SERVER.")
     alias = "yesno-" + uuid.uuid4().hex
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
-    url = f"http://127.0.0.1:{port}"
+    if path.name == qwen.FILE:
+        context_size = qwen.CONTEXT
     env = {**os.environ, "LD_LIBRARY_PATH": os.pathsep.join(filter(None, (
         str(Path(binary).resolve().parent), os.environ.get("LD_LIBRARY_PATH"))))}
     args = [binary, "--model", str(path), "--alias", alias, "--host", "127.0.0.1",
             "--port", str(port), "--parallel", "1", "--ctx-size", str(context_size), "--jinja", "--no-webui"]
+    return path, args, env, alias
+
+
+@contextmanager
+def llama_server(model, scratch, status, *, context_size=4096):
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    url = f"http://127.0.0.1:{port}"
+    shared = qwen.shared(model)
+    if shared:
+        path, args = qwen.command(model, port)
+        env, alias = None, None
+    else:
+        path, args, env, alias = local_command(model, port, context_size)
     status("Loading " + path.name)
     with (scratch / "server.log").open("w+") as log:
         server = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                   env=env, start_new_session=True)
         try:
-            deadline = time.monotonic() + 240
+            # The first Kilix launch may build its pinned runtime.
+            deadline = time.monotonic() + (3600 if shared else 240)
             while time.monotonic() < deadline:
                 if server.poll() is not None:
                     log.seek(0)
@@ -131,7 +145,12 @@ def llama_server(model, scratch, status, *, context_size=4096):
                     raise RuntimeError("llama-server stopped. " + (lines[-1] if lines else "Check the model file."))
                 try:
                     with request(url + "/v1/models", timeout=2) as response:
-                        if any(row.get("id") == alias for row in json.load(response)["data"]):
+                        ids = [row.get("id") for row in json.load(response)["data"]]
+                        if shared and len(ids) == 1:
+                            if ids[0] not in (qwen.ID, qwen.FILE, str(path)):
+                                raise RuntimeError("The local server is serving a different model.")
+                            alias = ids[0]
+                        if alias and alias in ids:
                             break
                 except (OSError, ValueError):
                     pass
@@ -348,6 +367,10 @@ def perform(provider, model, output, path, requested_effort="", suite=K12):
         if meter:
             record("machine", runner=meter.profile)
         checkpoint()
+        if provider == "llama.cpp" and model == qwen.ID:
+            # Keep the artifact snapshot and ranking tied to the real GGUF.
+            model = str(qwen.locate(verify=False))
+            record("selection", model=model)
         requested_id = model_id(provider, model)
         identity = None
         def identify(name):
